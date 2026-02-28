@@ -1,116 +1,247 @@
-# E-Commerce App
+📦 E-Commerce App
 
-A Flutter e-commerce application with authentication, product browsing, and detailed product views.
+Flutter + Directus + PostgreSQL + JWT Authentication
 
-## Features
+🚀 Overview
 
-### 🔐 Authentication
-- **Login Screen** with email and password validation
-- Animated UI with gradient background
-- Loading indicators during authentication
-- Toast notifications for user feedback
-- Form validation with error messages
+This is a full-stack E-Commerce mobile application built with:
 
-### 🏠 Home Screen
-- **Address Selector** at the top with multiple delivery addresses
-- **Search Bar** for filtering products by name or category
-- **Product Grid** displaying:
-  - Product image
-  - Product name
-  - Price
-  - Rating with stars
-  - Favorite icon (toggle functionality)
-- **Logout Button** in the app bar
-- **View All** button to see complete product list
+Flutter (Frontend)
 
-### 📱 Product Detail Screen
-- Large product image with hero animation
-- Category badge
-- Product name and description
-- Star rating with review count
-- Price display
-- Quantity selector
-- Feature list with checkmarks
-- Add to Cart button with total price calculation
-- Share and favorite functionality
+Directus (Headless CMS) (Backend)
 
-### 📋 View All Products Screen
-- Complete product catalog
-- Sort functionality:
-  - Name (A-Z)
-  - Price (Low to High)
-  - Price (High to Low)
-  - Rating (High to Low)
-- Product count display
-- Grid layout with favorite toggle
+PostgreSQL (Database)
 
-## Demo Credentials
+JWT Authentication
 
-Use these credentials to login:
-- **Email**: test@example.com
-- **Password**: password123
+The app supports:
 
-## Project Structure
+User Login (JWT based)
 
-```
-lib/
-├── main.dart                          # App entry point
-├── models/
-│   ├── product.dart                   # Product model with sample data
-│   └── user.dart                      # User model
-└── screens/
-    ├── login_screen.dart              # Authentication screen
-    ├── home_screen.dart               # Main product browsing screen
-    ├── product_detail_screen.dart     # Detailed product view
-    └── view_all_screen.dart           # Complete product catalog
-```
+First Login & Last Login tracking
 
-## Dependencies
+Auto-login (token persistence)
 
-- `flutter`: SDK
-- `cupertino_icons`: iOS style icons
-- `fluttertoast`: Toast notifications
+Dynamic Product Fetching
 
-## Getting Started
+Category Filtering
 
-1. **Install dependencies:**
-   ```bash
-   flutter pub get
-   ```
+API-based Search
 
-2. **Run the app:**
-   ```bash
-   flutter run
-   ```
+Secure Role-based Permissions
 
-3. **Login with demo credentials:**
-   - Email: test@example.com
-   - Password: password123
+Image handling from Directus Assets
 
-## Key Highlights
+🏗 Architecture
+Flutter App
+   ↓
+Directus REST API
+   ↓
+PostgreSQL Database
 
-- ✅ Material Design with custom theming
-- ✅ Smooth animations and transitions
-- ✅ Form validation
-- ✅ Toast notifications for user feedback
-- ✅ Navigation using Material Navigator
-- ✅ State management for favorites
-- ✅ Loading indicators
-- ✅ Search functionality
-- ✅ Sort functionality
-- ✅ Responsive UI design
-- ✅ Error handling for images
-- ✅ Hero animations between screens
+Authentication Flow:
 
-## Notes for Recruitment Task
+Login → Receive JWT → Store Securely → 
+Attach Bearer Token → Access Protected APIs
+🛠 Tech Stack
+Layer	Technology
+Frontend	Flutter
+Backend	Directus
+Database	PostgreSQL
+Auth	JWT
+Storage	flutter_secure_storage
+⚙️ Directus Setup
+1️⃣ Install Directus
+npx create-directus-project ecommerce
+cd ecommerce
+npx directus start
+2️⃣ Database Configuration (.env)
+DB_CLIENT=pg
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=ecommerce_directus
+DB_USER=postgres
+DB_PASSWORD=yourpassword
 
-This app demonstrates:
-- Clean code structure and organization
-- Proper use of Flutter widgets and navigation
-- State management implementation
-- User interaction handling
-- Form validation and authentication flow
-- Responsive and animated UI/UX
-- Material Design principles
+Server runs at:
 
-All features are fully functional with mock data for demonstration purposes.
+http://0.0.0.0:8055
+
+Admin Panel:
+
+http://localhost:8055/admin
+🗄 Database Schema
+👤 directus_users (Extended)
+
+Added custom fields:
+
+Field	Type
+first_login_at	datetime
+last_login_at	datetime
+🗂 Categories Collection
+Field	Type
+id	integer
+name	string
+is_active	boolean
+📦 Products Collection
+Field	Type
+id	integer
+name	string
+description	text
+price	decimal
+discount_price	decimal
+stock	integer
+rating	decimal
+image	File (UUID relation)
+category	Many-to-One → categories
+is_active	boolean
+🔐 Role & Permissions (Customer Role)
+Products
+
+Read: Enabled
+
+Filter:
+
+{
+  "is_active": {
+    "_eq": true
+  }
+}
+Categories
+
+Read: Enabled
+
+directus_users
+
+Read:
+
+{
+  "id": {
+    "_eq": "$CURRENT_USER"
+  }
+}
+
+Update:
+
+{
+  "id": {
+    "_eq": "$CURRENT_USER"
+  }
+}
+🔑 Authentication Flow
+1️⃣ Login
+POST /auth/login
+
+Response:
+
+access_token
+2️⃣ Store Token
+
+Stored securely using:
+
+flutter_secure_storage
+3️⃣ Attach Token
+
+All protected APIs use:
+
+Authorization: Bearer <token>
+4️⃣ Login Metadata Logic
+
+After login:
+
+GET /users/me
+
+If first_login_at == null:
+
+PATCH /users/me
+{
+  first_login_at: now,
+  last_login_at: now
+}
+
+Else:
+
+PATCH /users/me
+{
+  last_login_at: now
+}
+📡 APIs Used
+Method	Endpoint
+POST	/auth/login
+GET	/users/me
+PATCH	/users/me
+GET	/items/products
+GET	/items/categories
+🔍 Features Implemented
+✅ User Authentication (JWT)
+✅ Auto Login (Token Persistence)
+✅ First & Last Login Tracking
+✅ Dynamic Product Fetching
+✅ Category Filtering
+✅ API-based Search
+✅ Secure Asset Loading
+✅ Logout with Token Clear
+📱 Flutter Setup
+flutter clean
+flutter pub get
+flutter run
+
+Base URL for Android Emulator:
+
+http://10.0.2.2:8055
+🎥 Demo Flow (For Evaluation)
+
+Start Directus
+
+Login user
+
+first_login_at updates
+
+Logout
+
+Login again → last_login_at updates
+
+Add new product in Directus → appears in app
+
+Filter by category
+
+Search product
+
+Restart app → Auto login works
+
+🧠 Security Notes
+
+JWT stored securely
+
+Role-based access enforced
+
+API filters restrict inactive products
+
+User can only modify own profile
+
+📌 Future Improvements
+
+Cart System
+
+Order Management
+
+Payment Integration
+
+Admin Dashboard
+
+Pagination
+
+Price Filtering
+
+👨‍💻 Author
+
+Aman Deep
+B.Tech CSE (Full Stack & DevOps)
+Dehradun, India
+
+✅ Project Status
+
+✔ Backend Integrated
+✔ Authentication Complete
+✔ Role Security Applied
+✔ Production-ready API Usage
